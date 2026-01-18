@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - NetaBooks</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .header-red { background-color: #C92127; color: white; }
+        .cart-item-img { width: 80px; height: auto; border: 1px solid #ddd; }
+        .price-text { color: #C92127; font-weight: bold; }
+        .old-price { text-decoration: line-through; color: #999; font-size: 0.9rem; }
+        .discount-badge { background-color: #f7941e; color: white; font-size: 0.8rem; padding: 2px 5px; border-radius: 3px; margin-left: 5px; }
+        .btn-checkout { background-color: #F7941E; color: white; font-weight: bold; width: 100%; padding: 10px; border: none; }
+        .btn-checkout:hover { background-color: #d67e15; color: white; }
+        .form-control, .form-select { border-radius: 4px; border: 1px solid #ced4da; margin-bottom: 10px; }
+        .box-white { background: white; padding: 20px; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <header class="header-red py-3 mb-4">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="index.html" class="text-white text-decoration-none fs-4 fw-bold">NetaBOOKS.vn</a>
+            <div class="d-flex align-items-center text-white">
+                <div class="position-relative me-2">
+                    <i class="fas fa-shopping-cart fa-lg"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" id="header-cart-count">0</span>
+                </div>
+                <span>GIỎ HÀNG</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h4 class="mb-3">GIỎ HÀNG CỦA BẠN <span class="fs-6 text-secondary fw-normal" id="cart-sub-count">(0 Sản phẩm)</span></h4>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box-white mb-3" id="cart-container">
+                    <p class="text-center py-5">Giỏ hàng đang trống.</p>
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                     <a href="index.html" class="btn btn-outline-warning">Mua thêm</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="box-white mb-3 text-center">
+                    <a href="#" class="text-warning text-decoration-none fw-bold">Đăng ký / Đăng nhập để mua hàng tích điểm</a>
+                </div>
+
+                <div class="box-white">
+                    <h6 class="fw-bold mb-3">THÔNG TIN ĐẶT HÀNG</h6>
+                    <div class="mb-3">
+                        <label class="fw-bold mb-2">1. Địa chỉ giao hàng</label>
+                        <input type="text" class="form-control" placeholder="Nhập họ tên">
+                        <input type="text" class="form-control" placeholder="Nhập email">
+                        <input type="text" class="form-control" placeholder="Nhập Số điện thoại">
+                        <input type="text" class="form-control" placeholder="Nhập địa chỉ giao hàng">
+                        <div class="row g-2">
+                            <div class="col"><select class="form-select"><option>Chọn Tỉnh/Thành phố</option></select></div>
+                            <div class="col"><select class="form-select"><option>Chọn Quận/Huyện</option></select></div>
+                        </div>
+                        <textarea class="form-control mt-2" rows="3" placeholder="Ghi chú thêm (Ví dụ: Giao giờ hành chính)"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-bold mb-2">2. Chọn phương thức thanh toán</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment" id="cod" checked>
+                            <label class="form-check-label" for="cod">Thanh toán bằng tiền mặt khi nhận hàng</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment" id="bank">
+                            <label class="form-check-label" for="bank">Thanh toán chuyển khoản trước (ATM/Banking)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="vat">
+                        <label class="form-check-label" for="vat">Yêu cầu xuất hóa đơn GTGT</label>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Giảm giá:</span>
+                        <span>0 ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold">Tổng cộng:</span>
+                        <span class="text-danger fs-4 fw-bold" id="total-price-display">0 ₫</span>
+                    </div>
+
+                    <button class="btn-checkout text-uppercase">ĐẶT MUA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hàm định dạng tiền tệ (VD: 100000 -> 100.000 ₫)
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        // Tải và hiển thị giỏ hàng
+        function loadCartPage() {
+            let cart = JSON.parse(localStorage.getItem('netaCart')) || [];
+            let container = document.getElementById('cart-container');
+            let total = 0;
+            let totalCount = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-center py-5">Giỏ hàng đang trống.</p>';
+                document.getElementById('total-price-display').innerText = '0 ₫';
+                document.getElementById('header-cart-count').innerText = '0';
+                return;
+            }
+
+            let html = '';
+            cart.forEach((item, index) => {
+                let itemTotal = item.price * item.qty;
+                total += itemTotal;
+                totalCount += item.qty;
+
+                // Giá gốc giả định (cao hơn 20%) để hiện gạch ngang giống mẫu
+                let oldPrice = item.price * 1.25; 
+
+                html += `
+                <div class="row border-bottom py-3 align-items-center">
+                    <div class="col-3 col-md-2">
+                        <img src="${item.img}" class="cart-item-img" alt="${item.name}">
+                    </div>
+                    <div class="col-9 col-md-10">
+                        <div class="row">
+                            <div class="col-md-7">
+                                <h6 class="mb-1 fw-bold">${item.name} <span class="discount-badge">-25%</span></h6>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="price-text">${formatCurrency(item.price)}</span>
+                                    <span class="old-price">${formatCurrency(oldPrice)}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-5 d-flex align-items-center justify-content-between">
+                                <div class="input-group" style="width: 100px;">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="updateCartItem(${index}, -1)">-</button>
+                                    <input type="text" class="form-control form-control-sm text-center" value="${item.qty}" readonly>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="updateCartItem(${index}, 1)">+</button>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold d-none d-md-block">${formatCurrency(itemTotal)}</div>
+                                    <a href="#" class="text-secondary small text-decoration-none mt-1 d-block" onclick="removeCartItem(${index})">Xóa</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            document.getElementById('total-price-display').innerText = formatCurrency(total);
+            document.getElementById('header-cart-count').innerText = totalCount;
+            document.getElementById('cart-sub-count').innerText = `(${totalCount} Sản phẩm)`;
+        }
+
+        // Cập nhật số lượng (+/-)
+        function updateCartItem(index, change) {
+            let cart = JSON.parse(localStorage.getItem('netaCart')) || [];
+            if (cart[index]) {
+                cart[index].qty += change;
+                if (cart[index].qty < 1) cart[index].qty = 1;
+                localStorage.setItem('netaCart', JSON.stringify(cart));
+                loadCartPage();
+            }
+        }
+
+        // Xóa sản phẩm
+        function removeCartItem(index) {
+            if(confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
+                let cart = JSON.parse(localStorage.getItem('netaCart')) || [];
+                cart.splice(index, 1);
+                localStorage.setItem('netaCart', JSON.stringify(cart));
+                loadCartPage();
+            }
+        }
+
+        // Chạy khi trang tải xong
+        document.addEventListener('DOMContentLoaded', loadCartPage);
+    </script>
+</body>
+</html>

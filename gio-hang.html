@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng | NetaBooks</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-color: #d51c24; }
+        body { background-color: #f0f0f0; }
+        .bg-primary-custom { background-color: var(--primary-color); }
+        
+        .cart-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .cart-item-img {
+            width: 80px;
+            height: auto;
+            border: 1px solid #eee;
+        }
+
+        .btn-checkout {
+            background-color: #f7941e; 
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+        .btn-checkout:hover {
+            background-color: #d67e15;
+            color: white;
+        }
+
+        /* Input số lượng */
+        .quantity-group { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; width: fit-content; overflow: hidden; }
+        .quantity-btn { background: #fff; border: none; width: 30px; height: 30px; cursor: pointer; transition: 0.2s; }
+        .quantity-btn:hover { background: #f0f0f0; }
+        .quantity-input { width: 40px; text-align: center; border: none; border-left: 1px solid #ddd; border-right: 1px solid #ddd; height: 30px; outline: none; font-size: 14px; }
+        .price-text { color: #d51c24; font-weight: bold; font-size: 1.1rem; }
+
+        /* --- STYLE CHO MODAL XÁC NHẬN (MỚI) --- */
+        .custom-modal-content { border-radius: 10px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .custom-modal-header { border-bottom: 1px solid #f0f0f0; padding: 15px 20px; }
+        .custom-modal-body { padding: 20px; font-size: 1.1rem; text-align: center; }
+        .custom-modal-footer { border-top: none; padding: 0 20px 20px; justify-content: center; gap: 10px; }
+        .btn-confirm-delete { background-color: #d51c24; color: white; padding: 8px 30px; border-radius: 50px; font-weight: 600; }
+        .btn-cancel { background-color: #f1f1f1; color: #333; padding: 8px 30px; border-radius: 50px; font-weight: 600; }
+
+        /* --- STYLE CHO TOAST THÔNG BÁO (MÀU ĐEN GIỐNG TRANG TRƯỚC) --- */
+        #action-toast {
+            display: none;
+            position: fixed;
+            bottom: 50%; left: 50%;
+            transform: translate(-50%, 50%);
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            z-index: 9999;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        #action-toast .icon-box { font-size: 30px; margin-bottom: 10px; color: #f7941e; }
+    </style>
+</head>
+<body>
+
+    <header class="py-3 bg-white border-bottom">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <a href="index.html" class="text-decoration-none">
+                        <img src="images/logo-netabooks.svg" alt="NetaBooks" style="height: 40px;" onerror="this.src='https://via.placeholder.com/150x40?text=NetaBooks'">
+                    </a>
+                </div>
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Bạn tìm sách gì?">
+                        <button class="btn btn-danger"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex justify-content-end align-items-center gap-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fa-solid fa-phone fs-4 me-2 text-secondary"></i>
+                        <div><small class="d-block text-muted">GỌI ĐẶT HÀNG</small><strong>028 7300 7684</strong></div>
+                    </div>
+                    <div class="d-flex align-items-center position-relative">
+                        <i class="fa-solid fa-cart-shopping fs-3 text-secondary"></i>
+                        <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark border border-light" style="display:none">0</span>
+                        <span class="ms-2 fw-bold">Giỏ hàng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-primary-custom py-2 mb-3">
+        <div class="container text-white fw-bold"><i class="fa-solid fa-bars me-2"></i> TẤT CẢ DANH MỤC</div>
+    </nav>
+
+    <main class="container my-4">
+        
+        <div id="empty-cart-msg" class="text-center py-5 bg-white rounded shadow-sm d-none">
+            <i class="fa-solid fa-cart-arrow-down fs-1 text-secondary mb-3"></i>
+            <h5>Giỏ hàng của bạn đang trống!</h5>
+            <a href="index.html" class="btn btn-warning mt-3 text-white fw-bold">Tiếp tục mua sắm</a>
+        </div>
+
+        <div class="row g-4" id="cart-content-wrapper">
+            
+            <div class="col-lg-8">
+                <div class="cart-section">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">
+                        GIỎ HÀNG CỦA BẠN <span class="text-muted fw-normal fs-6" id="cart-count-label">(0 sản phẩm)</span>
+                    </h5>
+                    
+                    <div id="cart-items-list">
+                        </div>
+                </div>
+                
+                <a href="index.html" class="btn btn-outline-warning w-100 py-2 fw-bold">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Mua thêm sản phẩm khác
+                </a>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="d-flex gap-2 mb-3">
+                    <button class="btn btn-outline-warning w-50">Đăng nhập</button>
+                    <button class="btn btn-outline-warning w-50">Đăng ký</button>
+                </div>
+                <div class="alert alert-warning py-2 small mb-3 border-warning bg-light">
+                    <i class="fa-solid fa-circle-info me-1 text-warning"></i> Hoặc mua hàng không cần đăng ký
+                </div>
+
+                <div class="cart-section">
+                    <h6 class="fw-bold mb-3">THÔNG TIN ĐẶT HÀNG</h6>
+                    <div class="mb-3">
+                        <input type="text" class="form-control mb-2" placeholder="Nhập họ tên">
+                        <input type="email" class="form-control mb-2" placeholder="Nhập email">
+                        <input type="text" class="form-control mb-2" placeholder="Nhập Số điện thoại">
+                        <input type="text" class="form-control mb-2" placeholder="Nhập địa chỉ giao hàng">
+                        <div class="row g-2">
+                            <div class="col-6"><select class="form-select"><option>Tỉnh/Thành</option></select></div>
+                            <div class="col-6"><select class="form-select"><option>Quận/Huyện</option></select></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-bold small mb-2">Phương thức thanh toán</label>
+                        <div class="form-check border-bottom pb-2 mb-2">
+                            <input class="form-check-input" type="radio" name="pay" id="cod" checked>
+                            <label class="form-check-label small" for="cod">Thanh toán tiền mặt khi nhận hàng (COD)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="pay" id="bank">
+                            <label class="form-check-label small" for="bank">Chuyển khoản ATM/Banking</label>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">Tổng cộng:</span>
+                            <span class="text-danger fw-bold fs-4" id="final-total">0 ₫</span>
+                        </div>
+                        <small class="d-block text-end text-muted mb-3">(Giá đã bao gồm VAT)</small>
+                        <button class="btn btn-checkout">ĐẶT MUA</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-3 text-white fw-bold bg-primary-custom mt-5">
+        NETABOOKS - CAM KẾT CHÍNH HÃNG
+    </footer>
+
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content custom-modal-content">
+                <div class="custom-modal-body">
+                    <i class="fa-solid fa-circle-exclamation text-warning mb-3" style="font-size: 50px;"></i>
+                    <h5 class="fw-bold">Xác nhận xóa</h5>
+                    <p class="text-secondary small">Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?</p>
+                </div>
+                <div class="custom-modal-footer d-flex">
+                    <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Không</button>
+                    <button type="button" class="btn btn-confirm-delete" id="btn-confirm-delete">Xóa ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="action-toast">
+        <div class="icon-box"><i class="fa-solid fa-trash-can"></i></div>
+        <h5 class="fw-bold">Đã xóa thành công!</h5>
+        <p class="small mb-0 text-white-50">Sản phẩm đã được loại bỏ khỏi giỏ hàng.</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const CART_KEY = 'netaCart'; 
+        let pendingDeleteIndex = null; // Biến tạm để lưu vị trí muốn xóa
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+        const toast = document.getElementById('action-toast');
+
+        document.addEventListener("DOMContentLoaded", function() {
+            renderCart();
+
+            // Gán sự kiện cho nút "Xóa ngay" trong Modal
+            document.getElementById('btn-confirm-delete').addEventListener('click', function() {
+                if (pendingDeleteIndex !== null) {
+                    performDelete(pendingDeleteIndex);
+                    deleteModal.hide(); // Ẩn modal
+                    pendingDeleteIndex = null; // Reset
+                }
+            });
+        });
+
+        // Hàm vẽ giỏ hàng
+        function renderCart() {
+            let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+            
+            const listContainer = document.getElementById('cart-items-list');
+            const wrapper = document.getElementById('cart-content-wrapper');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            const totalEl = document.getElementById('final-total');
+            const countLabel = document.getElementById('cart-count-label');
+            const badge = document.getElementById('cart-badge');
+
+            if (!cart || cart.length === 0) {
+                if(wrapper) wrapper.classList.add('d-none');
+                if(emptyMsg) emptyMsg.classList.remove('d-none');
+                if(badge) badge.style.display = 'none';
+                return;
+            } 
+
+            if(wrapper) wrapper.classList.remove('d-none');
+            if(emptyMsg) emptyMsg.classList.add('d-none');
+
+            let html = '';
+            let grandTotal = 0;
+            let totalQty = 0;
+
+            cart.forEach((item, index) => {
+                let price = Number(item.price) || 0;
+                let qty = Number(item.qty) || 1;
+                let itemTotal = price * qty;
+                grandTotal += itemTotal;
+                totalQty += qty;
+
+                let imgSrc = item.img ? item.img : 'https://via.placeholder.com/80x120?text=Book';
+                let oldPrice = price * 1.25;
+
+                html += `
+                <div class="row border-bottom py-3 align-items-center">
+                    <div class="col-3 col-md-2">
+                        <img src="${imgSrc}" class="cart-item-img img-fluid" alt="${item.name}">
+                    </div>
+                    
+                    <div class="col-9 col-md-10">
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark" style="font-size: 1rem;">${item.name}</h6>
+                                <span class="badge bg-danger" style="font-size: 0.7rem;">-20%</span>
+                            </div>
+                            <div class="text-end">
+                                <div class="price-text">${price.toLocaleString('vi-VN')} ₫</div>
+                                <small class="text-decoration-line-through text-muted" style="font-size: 0.85rem;">${oldPrice.toLocaleString('vi-VN')} ₫</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="quantity-group">
+                                <button class="quantity-btn border-end" onclick="updateQty(${index}, -1)">-</button>
+                                <input type="text" class="quantity-input" value="${qty}" readonly>
+                                <button class="quantity-btn border-start" onclick="updateQty(${index}, 1)">+</button>
+                            </div>
+                            
+                            <div>
+                                <button class="btn btn-link text-secondary text-decoration-none small p-0 me-3" onclick="confirmDelete(${index})">
+                                    <i class="fa-solid fa-trash-can me-1"></i>Xóa
+                                </button>
+                                <a href="#" class="text-primary text-decoration-none small">Để dành mua sau</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+
+            if(listContainer) listContainer.innerHTML = html;
+            if(totalEl) totalEl.innerText = grandTotal.toLocaleString('vi-VN') + ' ₫';
+            if(countLabel) countLabel.innerText = `(${totalQty} sản phẩm)`;
+            
+            if(badge) {
+                badge.innerText = totalQty;
+                badge.style.display = 'inline-block';
+            }
+        }
+
+        // --- CÁC HÀM XỬ LÝ SỰ KIỆN MỚI ---
+
+        // 1. Khi ấn nút Xóa -> Mở Modal đẹp
+        window.confirmDelete = function(index) {
+            pendingDeleteIndex = index; // Lưu lại vị trí cần xóa
+            deleteModal.show(); // Hiện Modal
+        }
+
+        // 2. Hàm thực hiện xóa (được gọi khi ấn nút "Xóa ngay" trong Modal)
+        function performDelete(index) {
+            let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+            cart.splice(index, 1);
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            renderCart();
+            
+            // Hiện Toast thông báo màu đen
+            if(toast) {
+                toast.style.display = "block";
+                setTimeout(() => { toast.style.display = "none"; }, 2000);
+            }
+        }
+
+        // 3. Cập nhật số lượng (+/-)
+        window.updateQty = function(index, change) {
+            let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+            if (cart[index]) {
+                let newQty = Number(cart[index].qty) + change;
+                
+                // Nếu giảm về 0 -> Hỏi xóa bằng Modal
+                if (newQty < 1) {
+                    confirmDelete(index);
+                } else {
+                    cart[index].qty = newQty;
+                    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+                    renderCart();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

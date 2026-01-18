@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minh Mạng Mật Chỉ | NetaBooks</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-color: #d51c24; }
+        .bg-primary-custom { background-color: var(--primary-color); }
+        .text-primary-custom { color: var(--primary-color); }
+        .breadcrumb a { text-decoration: none; color: #6c757d; }
+        .current-price { color: #d51c24; font-size: 1.8rem; font-weight: bold; }
+        .original-price { text-decoration: line-through; color: #999; margin-left: 10px; }
+        .promotion-box { background-color: #fffbf0; border: 1px solid #f9dcb3; padding: 15px; border-radius: 5px; margin-bottom: 20px; font-size: 0.9rem; }
+        .promotion-item { margin-bottom: 5px; }
+        .promotion-item i { color: #f7941e; margin-right: 5px; }
+        
+        /* Style cho nút số lượng và nút mua */
+        .quantity-box { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; height: 44px; margin-right: 10px; }
+        .quantity-btn { border: none; background: #fff; width: 35px; height: 100%; font-size: 18px; cursor: pointer; color: #333; transition: 0.2s; }
+        .quantity-btn:hover { background: #f0f0f0; }
+        .quantity-input { width: 50px; border: none; border-left: 1px solid #ddd; border-right: 1px solid #ddd; text-align: center; height: 100%; outline: none; font-weight: bold; }
+        /* Xóa mũi tên input number */
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        .btn-buy-now { background-color: #f7941e; color: white; font-weight: bold; border: none; height: 44px; border-radius: 4px; font-size: 1.1rem; text-transform: uppercase; transition: 0.3s; }
+        .btn-buy-now:hover { background-color: #d67e15; color: white; }
+
+        /* --- PHẦN STYLE MỚI CHO POPUP TOAST (MÀU ĐEN) --- */
+        #cart-toast {
+            display: none; /* Mặc định ẩn */
+            position: fixed;
+            bottom: 50%;
+            left: 50%;
+            transform: translate(-50%, 50%);
+            background-color: rgba(0, 0, 0, 0.85); /* Màu đen trong suốt */
+            color: white;
+            padding: 25px 40px;
+            border-radius: 8px;
+            z-index: 9999;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        #cart-toast .icon-box {
+            font-size: 40px;
+            margin-bottom: 10px;
+            color: #f7941e; /* Màu cam icon */
+        }
+    </style>
+</head>
+<body>
+
+    <header class="py-3">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <a href="index.html"><img src="images/logo-netabooks.svg" alt="NetaBooks" style="height: 40px;"></a>
+                    </div>
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Tìm kiếm sách...">
+                        <button class="btn btn-danger" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex justify-content-end align-items-center gap-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fa-solid fa-phone fs-4 me-2 text-secondary"></i>
+                        <div>
+                            <small class="d-block text-muted" style="font-size: 0.7rem;">GỌI ĐẶT HÀNG</small>
+                            <span class="fw-bold">028 7300 7684</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center">
+                        <i class="fa-regular fa-user fs-4 me-2 text-secondary"></i>
+                        <span>Đăng nhập</span>
+                    </div>
+
+                    <a href="gio-hang.html" class="position-relative d-flex align-items-center text-decoration-none text-dark cursor-pointer">
+                        <i class="fa-solid fa-cart-shopping fs-3 text-secondary"></i>
+                        <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark border border-light">
+                            0
+                        </span>
+                        <span class="ms-2 fw-bold d-none d-lg-block">Giỏ hàng</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-primary-custom py-2">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="fw-bold text-white"><i class="fa-solid fa-bars me-2"></i> Tất cả danh mục</div>
+                <div class="main-nav d-flex gap-4 d-none d-md-flex text-white">
+                    <a href="#" class="text-white text-decoration-none">TRANG CHỦ</a>
+                    <a href="#" class="text-white text-decoration-none">KHUYẾN MÃI</a>
+                    <a href="#" class="text-white text-decoration-none">HỖ TRỢ KHÁCH HÀNG</a>
+                    <a href="#" class="text-white text-decoration-none">TIN SÁCH</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="#">Sách Văn Học Việt Nam</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thơ</li>
+            </ol>
+        </nav>
+
+        <div class="row bg-white p-3 rounded shadow-sm border mb-4">
+            
+            <div class="col-md-4">
+                <div class="product-main-img text-center mb-3">
+                    <img src="images/minh-mang-mat-chi.jpg" class="img-fluid border" alt="Minh Mạng Mật Chỉa" style="max-height: 450px;">
+                </div>
+                <div class="row g-2 justify-content-center">
+                    <div class="col-3"><img src="images/minh-mang-mat-chi.jpg" class="img-fluid border p-1" style="cursor: pointer;"></div>
+                    <div class="col-3"><img src="images/minh-mang-mat-chi.jpg" class="img-fluid border p-1" style="cursor: pointer;"></div>
+                </div>
+            </div>
+
+            <div class="col-md-5 border-end">
+                <h3 class="product-detail-title mb-3 fw-bold">Minh Mạng Mật Chỉ</h3>
+                
+                <div class="d-flex align-items-end gap-3 mb-3">
+                    <span class="current-price">103.200 ₫</span>
+                    <span class="original-price">129.000 ₫</span>
+                    <span class="badge bg-danger mb-2">-20%</span>
+                </div>
+
+                <div class="promotion-box">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-gift me-2"></i>KHUYẾN MÃI & ƯU ĐÃI TẠI NETABOOKS:</h6>
+                    <div class="promotion-item"><i class="fa-solid fa-circle-check"></i> <span>MIỄN PHÍ GIAO HÀNG cho đơn hàng từ 150.000đ ở TP.HCM</span></div>
+                    <div class="promotion-item"><i class="fa-solid fa-circle-check"></i> <span>Mã giảm NB10K - GIẢM 10K CHO ĐH TỪ 200K</span></div>
+                    <div class="promotion-item"><i class="fa-solid fa-circle-check"></i> <span>Bọc sách miễn phí (Theo yêu cầu)</span></div>
+                </div>
+
+                <div class="d-flex gap-2 align-items-center mb-4">
+                    <div class="quantity-box">
+                        <button class="quantity-btn" type="button" id="btn-minus">-</button>
+                        <input type="number" class="quantity-input" value="1" id="input-qty" min="1">
+                        <button class="quantity-btn" type="button" id="btn-plus">+</button>
+                    </div>
+
+                    <button class="btn btn-buy-now" id="btn-buy" style="flex: 1;"
+                        data-name="Minh Mạng Mật Chỉ"
+                        data-price="103200"
+                        data-img="images/minh-mang-mat-chi.jpg">
+                        CHỌN MUA
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-3 ps-4">
+                <div class="mb-3">
+                    <span class="d-block text-secondary small">Nhà cung cấp:</span>
+                    <a href="#" class="text-decoration-none fw-bold">Tri Thức Trẻ</a>
+                </div>
+                <div class="mb-3">
+                    <span class="d-block text-secondary small">Tác giả:</span>
+                    <strong>Nguyễn Phước Hải Trung</strong>
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-secondary">NXB:</span>
+                    <span>NXB Văn Học</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-secondary">Hình thức:</span>
+                    <span>Bìa mềm</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-secondary">Số trang:</span>
+                    <span>350</span>
+                </div>
+
+                <div class="mt-4">
+                    <h6 class="fw-bold border-bottom pb-2">SÁCH CÙNG TÁC GIẢ</h6>
+                    <div class="d-flex gap-2 mt-2">
+                        <img src="images/tuong-kim-van-kieu.jpg" width="50" class="border">
+                        <div>
+                            <a href="#" class="text-decoration-none text-dark small fw-bold d-block">Thơ Hoàng Đế Thiệu Trị</a>
+                            <div class="text-danger small fw-bold">239.000 ₫</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded shadow-sm border mb-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Giới thiệu sách Thơ Vua Và Suy Ngẫm</h5>
+            <p class="text-secondary text-justify">
+                Trong lịch sử văn chương thời Nguyễn, các vua Minh Mạng, Thiệu Trị, Tự Đức đều là những tác giả lớn với rất nhiều tác phẩm để đời...
+            </p>
+            <div class="text-center"><button class="btn btn-outline-primary btn-sm">Xem Thêm</button></div>
+        </div>
+
+        <div class="bg-white p-4 rounded shadow-sm border">
+            <h5 class="fw-bold mb-3">ĐÁNH GIÁ CỦA ĐỘC GIẢ</h5>
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center border-end">
+                    <div class="display-4 fw-bold text-danger">0/5</div>
+                    <div class="text-warning small">
+                        <i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i>
+                    </div>
+                    <small class="text-muted">(0 đánh giá)</small>
+                </div>
+                <div class="col-md-9 ps-4">
+                    <p>Hãy gửi đánh giá của bạn về cuốn sách này!</p>
+                    <button class="btn btn-warning text-white fw-bold">Gửi đánh giá</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-3 text-white fw-bold" style="background-color: var(--primary-color);">
+        NETABOOKS - SÁCH LÀ NGUỒN SỐNG
+    </footer>
+
+    <div id="cart-toast">
+        <div class="icon-box"><i class="fa-solid fa-circle-check"></i></div>
+        <h5 class="fw-bold">Thêm vào giỏ hàng thành công!</h5>
+        <p class="small mb-0 text-light opacity-75">Sản phẩm đã được thêm vào Giỏ hàng</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // KHAI BÁO BIẾN DỰA TRÊN ID ĐÃ THÊM
+            const btnMinus = document.getElementById('btn-minus');
+            const btnPlus = document.getElementById('btn-plus');
+            const inputQty = document.getElementById('input-qty');
+            const btnBuy = document.getElementById('btn-buy');
+            const cartBadge = document.getElementById('cart-badge'); 
+            const toast = document.getElementById('cart-toast');
+
+            // 1. CẬP NHẬT BADGE NGAY KHI VÀO TRANG
+            updateHeaderCartIcon();
+
+            // 2. XỬ LÝ NÚT CỘNG (+)
+            if(btnPlus) {
+                btnPlus.addEventListener('click', function() {
+                    let val = parseInt(inputQty.value) || 1;
+                    inputQty.value = val + 1;
+                });
+            }
+
+            // 3. XỬ LÝ NÚT TRỪ (-)
+            if(btnMinus) {
+                btnMinus.addEventListener('click', function() {
+                    let val = parseInt(inputQty.value) || 1;
+                    if (val > 1) inputQty.value = val - 1;
+                });
+            }
+
+            // 4. KIỂM TRA INPUT KHÔNG NHẬP SỐ ÂM
+            if(inputQty) {
+                inputQty.addEventListener('change', function() {
+                    let val = parseInt(this.value);
+                    if (isNaN(val) || val < 1) this.value = 1;
+                });
+            }
+
+            // 5. XỬ LÝ SỰ KIỆN NÚT "CHỌN MUA"
+            if(btnBuy) {
+                btnBuy.addEventListener('click', function() {
+                    // Lấy dữ liệu từ data attribute trong HTML
+                    const name = this.getAttribute('data-name');
+                    const price = parseInt(this.getAttribute('data-price'));
+                    const img = this.getAttribute('data-img');
+                    const qty = parseInt(inputQty.value) || 1;
+
+                    // Lấy giỏ hàng từ localStorage
+                    let cart = JSON.parse(localStorage.getItem('netaCart')) || [];
+
+                    // Kiểm tra sản phẩm đã tồn tại chưa
+                    let existingItem = cart.find(item => item.name === name);
+                    if (existingItem) {
+                        existingItem.qty += qty;
+                    } else {
+                        cart.push({ name: name, price: price, img: img, qty: qty });
+                    }
+
+                    // Lưu lại vào localStorage
+                    localStorage.setItem('netaCart', JSON.stringify(cart));
+
+                    // Cập nhật số trên header
+                    updateHeaderCartIcon();
+
+                    // HIỆN POPUP TOAST
+                    if(toast) {
+                        toast.style.display = "block";
+                        // Tự động ẩn sau 2 giây
+                        setTimeout(() => { toast.style.display = "none"; }, 2000);
+                    } else {
+                        alert('Đã thêm vào giỏ hàng!');
+                    }
+                });
+            }
+
+            // HÀM TÍNH TỔNG SỐ LƯỢNG VÀ HIỂN THỊ LÊN HEADER
+            function updateHeaderCartIcon() {
+                let cart = JSON.parse(localStorage.getItem('netaCart')) || [];
+                let totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+                
+                if(cartBadge) {
+                    cartBadge.innerText = totalQty;
+                    // Hiện badge nếu > 0, ẩn nếu = 0
+                    if(totalQty > 0) {
+                        cartBadge.classList.remove('d-none');
+                        cartBadge.style.display = 'inline-block';
+                    } else {
+                        cartBadge.style.display = 'none';
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
